@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>팀플랜 프로토타입</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="board-header">
+  <h1>팀플랜 프로토타입</h1>
+  <p>docs/design-guide.md의 색, 글자, 구성 요소를 입힌 화면 예시입니다. 휴대폰 화면과 컴퓨터 화면(⑩ + ⑪)을 담았습니다. 모든 이름과 업무는 예시이며, 오늘은 12월 22일로 가정합니다.</p>
+  <nav class="board-nav" aria-label="화면 바로가기">
+    <a href="#s-login">① 로그인</a>
+    <a href="#s-login-locked">① 로그인 · 실패 제한</a>
+    <a href="#s-signup">② 가입</a>
+    <a href="#s-reset">④ 새 비밀번호</a>
+    <a href="#s-privacy">⑥ 개인정보 안내·문의</a>
+    <a href="#s-home">⑦ 홈</a>
+    <a href="#s-team-projects">⑧ 팀 · 프로젝트</a>
+    <a href="#s-team-members">⑧ 팀 · 팀원</a>
+    <a href="#s-project">⑩ 프로젝트</a>
+    <a href="#s-new-project">W2 프로젝트 만들기</a>
+    <a href="#s-assign">W4 담당자 지정</a>
+    <a href="#s-task-review">⑪ 업무 · 검토자</a>
+    <a href="#s-task-start">⑪ 업무 · 담당자</a>
+    <a href="#s-closed">⑩ 종료한 프로젝트</a>
+    <a href="#s-denied">X1 접근 불가</a>
+    <a href="#s-desktop">컴퓨터 · 프로젝트 + 업무 상세</a>
+  </nav>
+</header>
+
+<main class="board">
+
+  <!-- ① 로그인 -->
+  <section class="frame" id="s-login" aria-labelledby="t-login">
+    <h2 class="frame-label" id="t-login">① 로그인</h2>
+    <div class="screen">
+      <div class="screen-body screen-body--center">
+        <p class="logo-box">팀플랜</p>
+        <form class="form">
+          <label class="field">
+            <span class="field-label">이메일</span>
+            <input class="input" type="email" placeholder="name@example.com">
+          </label>
+          <label class="field">
+            <span class="field-label">비밀번호</span>
+            <input class="input" type="password">
+          </label>
+          <button class="btn btn--primary btn--block" type="button">로그인</button>
+        </form>
+        <div class="link-row">
+          <a class="btn btn--text" href="#s-signup">가입하기</a>
+          <a class="btn btn--text" href="#s-reset">비밀번호를 잊었어요</a>
+        </div>
+      </div>
+      <footer class="screen-foot">
+        <a class="btn btn--text" href="#s-privacy">개인정보 안내·문의</a>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ① 로그인: 실패 제한 -->
+  <section class="frame" id="s-login-locked" aria-labelledby="t-login-locked">
+    <h2 class="frame-label" id="t-login-locked">① 로그인 <small>5번 연속 실패한 상태</small></h2>
+    <div class="screen">
+      <div class="screen-body screen-body--center">
+        <p class="logo-box">팀플랜</p>
+        <div class="alert" role="alert">
+          <p class="alert-title">로그인에 여러 번 실패했어요</p>
+          <p>비밀번호를 재설정하면 다시 로그인할 수 있어요.</p>
+          <a class="btn btn--primary btn--block" href="#s-reset">비밀번호 재설정</a>
+        </div>
+        <form class="form">
+          <label class="field">
+            <span class="field-label">이메일</span>
+            <input class="input" type="email" value="minsu@example.com">
+          </label>
+          <label class="field">
+            <span class="field-label">비밀번호</span>
+            <input class="input" type="password" disabled>
+          </label>
+          <button class="btn btn--secondary btn--block is-disabled" type="button" aria-disabled="true">로그인</button>
+        </form>
+        <p class="field-hint">4번째 실패 때는 "한 번 더 틀리면 비밀번호를 재설정해야 해요"를 비밀번호 입력란 아래에 보여 줘요.</p>
+      </div>
+      <footer class="screen-foot">
+        <a class="btn btn--text" href="#s-privacy">개인정보 안내·문의</a>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ② 가입 -->
+  <section class="frame" id="s-signup" aria-labelledby="t-signup">
+    <h2 class="frame-label" id="t-signup">② 가입 <small>비밀번호 조건 오류</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <a class="icon-btn" href="#s-login" aria-label="뒤로">‹</a>
+        <span class="topbar-title">가입</span>
+        <span class="icon-btn" aria-hidden="true"></span>
+      </header>
+      <div class="screen-body">
+        <form class="form">
+          <label class="field">
+            <span class="field-label">이메일</span>
+            <input class="input" type="email" value="doyun@example.com">
+          </label>
+          <label class="field">
+            <span class="field-label">비밀번호</span>
+            <input class="input input--error" type="password" value="abcdefg" aria-describedby="pw-rule" aria-invalid="true">
+            <span class="field-error" id="pw-rule">영문과 숫자를 섞어 8자 이상</span>
+          </label>
+          <label class="field">
+            <span class="field-label">팀원에게 보일 이름</span>
+            <input class="input" type="text" value="도윤">
+          </label>
+          <button class="btn btn--primary btn--block" type="button">가입하기</button>
+        </form>
+        <div class="link-row link-row--spaced">
+          <a class="btn btn--text" href="#s-login">로그인으로</a>
+        </div>
+        <p class="field-hint">비밀번호 조건은 처음부터 입력란 아래에 회색으로 보이고, 맞지 않으면 오류로 바뀌어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 비밀번호 재설정: 새 비밀번호 -->
+  <section class="frame" id="s-reset" aria-labelledby="t-reset">
+    <h2 class="frame-label" id="t-reset">④ 비밀번호 재설정 <small>메일 링크로 연 상태</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <a class="icon-btn" href="#s-login" aria-label="뒤로">‹</a>
+        <span class="topbar-title">비밀번호 재설정</span>
+        <span class="icon-btn" aria-hidden="true"></span>
+      </header>
+      <div class="screen-body">
+        <form class="form">
+          <label class="field">
+            <span class="field-label">새 비밀번호</span>
+            <input class="input" type="password" aria-describedby="reset-rule">
+            <span class="field-hint" id="reset-rule">영문과 숫자를 섞어 8자 이상</span>
+          </label>
+          <button class="btn btn--primary btn--block" type="button">변경</button>
+        </form>
+        <section class="section section--spaced">
+          <h3 class="section-title">다른 상태</h3>
+          <ul class="list">
+            <li class="row">
+              <div class="row-main">
+                <p class="row-title">메일 요청 상태</p>
+                <p class="row-meta">"메일을 보냈어요. 받은편지함을 확인해 주세요. 링크는 1시간 동안 쓸 수 있어요"</p>
+              </div>
+            </li>
+            <li class="row">
+              <div class="row-main">
+                <p class="row-title">링크 만료</p>
+                <p class="row-meta">"링크가 만료됐어요"와 [재설정 메일 다시 받기]</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑥ 개인정보 안내·문의 -->
+  <section class="frame" id="s-privacy" aria-labelledby="t-privacy">
+    <h2 class="frame-label" id="t-privacy">⑥ 개인정보 안내·문의 <small>로그인 없이도 볼 수 있음</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <a class="icon-btn" href="#s-login" aria-label="뒤로">‹</a>
+        <span class="topbar-title">개인정보 안내·문의</span>
+        <span class="icon-btn" aria-hidden="true"></span>
+      </header>
+      <div class="screen-body">
+        <section class="section">
+          <h3 class="section-title">문의하기</h3>
+          <div class="invite">
+            <code class="invite-link">운영자 이메일 (미정)</code>
+            <button class="btn btn--secondary btn--sm" type="button">주소 복사</button>
+          </div>
+          <button class="btn btn--primary btn--block" type="button">메일 보내기</button>
+          <p class="callout">탈퇴, 팀장 교체, 팀 삭제 요청은 가입한 이메일로 보내 주세요. 다른 주소로 온 요청은 처리할 수 없어요.</p>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">요청할 때 적어 주세요</h3>
+          <dl class="info-list">
+            <div><dt>탈퇴</dt><dd>가입한 이메일</dd></div>
+            <div><dt>팀장 교체</dt><dd>팀 이름, 새 팀장으로 원하는 팀원</dd></div>
+            <div><dt>팀 삭제</dt><dd>팀 이름과 이유</dd></div>
+          </dl>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">개인정보 안내</h3>
+          <ul class="list">
+            <li class="row">
+              <div class="row-main">
+                <p class="row-title">운영자가 보는 정보</p>
+                <p class="row-meta">계정과 팀 구성만 봐요. 프로젝트와 업무 내용은 문의한 분이 동의할 때만 봐요.</p>
+              </div>
+            </li>
+            <li class="row">
+              <div class="row-main">
+                <p class="row-title">탈퇴 후 남는 기록</p>
+                <p class="row-meta">이름은 "탈퇴한 사용자"로 바뀌고 업무와 기여도 기록은 남아요.</p>
+              </div>
+            </li>
+            <li class="row">
+              <div class="row-main">
+                <p class="row-title">팀장과 연락이 안 될 때</p>
+                <p class="row-meta">문의하면 팀원 모두에게 알리고 3일 뒤 팀장을 바꿔요.</p>
+              </div>
+            </li>
+            <li class="row">
+              <div class="row-main">
+                <p class="row-title">이용약관, 보관·삭제 기준</p>
+                <p class="row-meta">미정 · 공개 전에 정해요</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑦ 홈 -->
+  <section class="frame" id="s-home" aria-labelledby="t-home">
+    <h2 class="frame-label" id="t-home">⑦ 홈 <small>지민(팀장) 시점</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <span class="topbar-title">팀플랜</span>
+        <button class="icon-btn" type="button" aria-label="메뉴">≡</button>
+      </header>
+      <div class="screen-body">
+        <p class="summary">지민님, 오늘 처리할 일 5개가 있어요</p>
+
+        <section class="section">
+          <h3 class="section-title">나를 기다리는 일 <span class="count">3</span></h3>
+          <ul class="list">
+            <li class="row">
+              <div class="row-main">
+                <p class="row-title">도윤님의 팀 참여 신청</p>
+                <p class="row-meta">승인 요청 · 2학기 캡스톤 디자인</p>
+              </div>
+              <div class="row-actions">
+                <button class="btn btn--secondary btn--sm" type="button">거절</button>
+                <button class="btn btn--primary btn--sm" type="button">승인</button>
+              </div>
+            </li>
+            <li class="row row--link">
+              <div class="row-main">
+                <p class="row-title">시연 영상 촬영</p>
+                <p class="row-meta">담당자 지정 · 중간 발표 준비</p>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </li>
+            <li class="row row--link">
+              <div class="row-main">
+                <p class="row-title">발표 대본 작성</p>
+                <p class="row-meta">담당자 지정 · 중간 발표 준비</p>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">내 업무 <span class="count">2</span></h3>
+          <p class="divider-label">7일 이내</p>
+          <ul class="list">
+            <li class="task-row">
+              <div class="task-date">
+                <span class="task-day">12/24</span>
+                <span class="chip chip--soon">D-2</span>
+              </div>
+              <div class="task-main">
+                <p class="task-title">발표 자료 제작 <span class="chip chip--review">검토 중</span></p>
+                <p class="task-meta">중간 발표 준비 · 큼</p>
+              </div>
+            </li>
+          </ul>
+          <p class="divider-label">그 이후</p>
+          <ul class="list">
+            <li class="task-row">
+              <div class="task-date">
+                <span class="task-day">12/30</span>
+                <span class="task-dday">D-8</span>
+              </div>
+              <div class="task-main">
+                <p class="task-title">보고서 초안 <span class="chip chip--progress">진행 중</span></p>
+                <p class="task-meta">데이터베이스 설계 · 보통</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <div class="section-head">
+            <h3 class="section-title">내 팀</h3>
+            <button class="btn btn--text" type="button">+ 팀 만들기</button>
+          </div>
+          <ul class="list">
+            <li class="row row--link">
+              <div class="row-main">
+                <p class="row-title">2학기 캡스톤 디자인</p>
+                <p class="row-meta">팀장</p>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </li>
+            <li class="row row--link">
+              <div class="row-main">
+                <p class="row-title">데이터베이스 팀플</p>
+                <p class="row-meta">팀원</p>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑧ 팀 · 프로젝트 탭 -->
+  <section class="frame" id="s-team-projects" aria-labelledby="t-team-projects">
+    <h2 class="frame-label" id="t-team-projects">⑧ 팀 · 프로젝트 탭 <small>팀장 시점</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <button class="icon-btn" type="button" aria-label="뒤로">‹</button>
+        <span class="topbar-title">2학기 캡스톤 디자인</span>
+        <button class="icon-btn" type="button" aria-label="메뉴">≡</button>
+      </header>
+      <nav class="tabs" aria-label="팀 화면">
+        <a class="tab is-active" href="#s-team-projects" aria-current="page">프로젝트</a>
+        <a class="tab" href="#s-team-members">팀원</a>
+      </nav>
+      <div class="screen-body">
+        <section class="section">
+          <div class="section-head">
+            <h3 class="section-title">진행 중 <span class="count">1</span></h3>
+            <button class="btn btn--text" type="button">+ 프로젝트 만들기</button>
+          </div>
+          <ul class="list">
+            <li class="row row--link">
+              <div class="row-main">
+                <p class="row-title">중간 발표 준비</p>
+                <p class="row-meta">마감 1/10 · 조치가 필요한 업무 4개</p>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">승인 대기 <span class="count">1</span></h3>
+          <p class="section-note">만든 사람과 팀장에게만 보여요</p>
+          <ul class="list">
+            <li class="row row--link">
+              <div class="row-main">
+                <p class="row-title">최종 보고서 작성</p>
+                <p class="row-meta">서연 · 팀장 승인 대기</p>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">종료됨 <span class="count">1</span></h3>
+          <ul class="list">
+            <li class="row row--link">
+              <div class="row-main">
+                <p class="row-title">아이디어 스케치</p>
+                <p class="row-meta">미완료 마감</p>
+              </div>
+              <span class="chevron" aria-hidden="true">›</span>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑧ 팀 · 팀원 탭 -->
+  <section class="frame" id="s-team-members" aria-labelledby="t-team-members">
+    <h2 class="frame-label" id="t-team-members">⑧ 팀 · 팀원 탭 <small>팀장 시점</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <button class="icon-btn" type="button" aria-label="뒤로">‹</button>
+        <span class="topbar-title">2학기 캡스톤 디자인</span>
+        <button class="icon-btn" type="button" aria-label="메뉴">≡</button>
+      </header>
+      <nav class="tabs" aria-label="팀 화면">
+        <a class="tab" href="#s-team-projects">프로젝트</a>
+        <a class="tab is-active" href="#s-team-members" aria-current="page">팀원</a>
+      </nav>
+      <div class="screen-body">
+        <section class="section">
+          <h3 class="section-title">초대 링크</h3>
+          <div class="invite">
+            <code class="invite-link">teamplan.example/j/a8Kd2</code>
+            <button class="btn btn--secondary btn--sm" type="button">복사</button>
+          </div>
+          <button class="btn btn--text" type="button">링크 새로 만들기</button>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">참여 신청 <span class="count">1</span></h3>
+          <ul class="list">
+            <li class="row">
+              <span class="avatar" aria-hidden="true">도</span>
+              <div class="row-main">
+                <p class="row-title">도윤</p>
+              </div>
+              <div class="row-actions">
+                <button class="btn btn--secondary btn--sm" type="button">거절</button>
+                <button class="btn btn--primary btn--sm" type="button">승인</button>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">팀원 <span class="count">3</span></h3>
+          <ul class="list">
+            <li class="row">
+              <span class="avatar" aria-hidden="true">지</span>
+              <div class="row-main">
+                <p class="row-title">지민 (나)</p>
+                <p class="row-meta">팀장</p>
+              </div>
+            </li>
+            <li class="row">
+              <span class="avatar" aria-hidden="true">민</span>
+              <div class="row-main">
+                <p class="row-title">민수</p>
+                <p class="row-meta">팀원</p>
+              </div>
+              <button class="icon-btn" type="button" aria-label="민수님 관리: 팀장 넘기기, 내보내기">⋯</button>
+            </li>
+            <li class="row">
+              <span class="avatar" aria-hidden="true">서</span>
+              <div class="row-main">
+                <p class="row-title">서연</p>
+                <p class="row-meta">팀원</p>
+              </div>
+              <button class="icon-btn" type="button" aria-label="서연님 관리: 팀장 넘기기, 내보내기">⋯</button>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section section--danger-zone">
+          <button class="btn btn--danger btn--block is-disabled" type="button" aria-disabled="true">팀 삭제</button>
+          <p class="section-note">다른 팀원이 있으면 삭제할 수 없어요. 팀을 나가려면 먼저 팀장을 넘겨 주세요.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑩ 프로젝트 -->
+  <section class="frame" id="s-project" aria-labelledby="t-project">
+    <h2 class="frame-label" id="t-project">⑩ 프로젝트 <small>진행 중 · 만든 사람 시점</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <button class="icon-btn" type="button" aria-label="뒤로">‹</button>
+        <span class="topbar-title">중간 발표 준비</span>
+        <button class="btn btn--text btn--sm" type="button">프로젝트 정보</button>
+      </header>
+      <div class="screen-body">
+        <p class="project-due">마감 1/10</p>
+        <a class="status-summary" href="#action-needed">
+          <span class="is-overdue"><strong>지연</strong> 1</span>
+          <span class="is-soon"><strong>임박</strong> 2</span>
+          <span class="is-review"><strong>검토 대기</strong> 1</span>
+          <span class="is-unassigned"><strong>미정</strong> 2</span>
+        </a>
+
+        <section class="section" id="action-needed">
+          <h3 class="section-title">조치가 필요한 업무 <span class="count">5</span></h3>
+          <ul class="list">
+            <li class="task-row">
+              <div class="task-date">
+                <span class="task-day">12/20</span>
+                <span class="chip chip--overdue">2일 지남</span>
+              </div>
+              <div class="task-main">
+                <p class="task-title">자료 조사 정리</p>
+                <p class="task-meta">서연 · 보통 · 진행 중</p>
+              </div>
+            </li>
+            <li class="task-row">
+              <div class="task-date">
+                <span class="task-day">12/23</span>
+                <span class="chip chip--soon">D-1</span>
+              </div>
+              <div class="task-main">
+                <p class="task-title">설문지 만들기</p>
+                <p class="task-meta">민수 · 작음 · 할 일</p>
+              </div>
+            </li>
+            <li class="task-row">
+              <div class="task-date">
+                <span class="task-day">12/24</span>
+                <span class="chip chip--soon">D-2</span>
+              </div>
+              <div class="task-main">
+                <p class="task-title">발표 자료 제작 <span class="chip chip--review">검토 대기</span></p>
+                <p class="task-meta">지민 · 큼 · 검토자 민수</p>
+              </div>
+            </li>
+            <li class="task-row">
+              <div class="task-date"><span class="task-day">—</span></div>
+              <div class="task-main">
+                <p class="task-title">시연 영상 촬영 <span class="chip chip--unassigned">미정</span></p>
+                <p class="task-meta">담당자 미정</p>
+              </div>
+            </li>
+            <li class="task-row">
+              <div class="task-date"><span class="task-day">—</span></div>
+              <div class="task-main">
+                <p class="task-title">발표 대본 작성 <span class="chip chip--unassigned">미정</span></p>
+                <p class="task-meta">담당자 미정</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">업무</h3>
+          <form class="quick-add">
+            <label class="sr-only" for="new-task">새 업무 제목</label>
+            <input class="input" id="new-task" type="text" placeholder="업무 제목을 입력하세요">
+            <button class="btn btn--primary" type="button">추가</button>
+          </form>
+          <div class="filter-chips" role="group" aria-label="담당자 필터">
+            <button class="filter-chip is-active" type="button" aria-pressed="true">전체</button>
+            <button class="filter-chip" type="button" aria-pressed="false">미정</button>
+            <button class="filter-chip" type="button" aria-pressed="false">지민</button>
+            <button class="filter-chip" type="button" aria-pressed="false">민수</button>
+            <button class="filter-chip" type="button" aria-pressed="false">서연</button>
+          </div>
+
+          <div class="group">
+            <h4 class="group-title">할 일 <span class="count">3</span></h4>
+            <ul class="list">
+              <li class="task-row">
+                <div class="task-date"><span class="task-day">12/23</span><span class="chip chip--soon">D-1</span></div>
+                <div class="task-main"><p class="task-title">설문지 만들기</p><p class="task-meta">민수 · 작음</p></div>
+              </li>
+              <li class="task-row">
+                <div class="task-date"><span class="task-day">—</span></div>
+                <div class="task-main"><p class="task-title">시연 영상 촬영</p><p class="task-meta">담당자 미정</p></div>
+              </li>
+              <li class="task-row">
+                <div class="task-date"><span class="task-day">—</span></div>
+                <div class="task-main"><p class="task-title">발표 대본 작성</p><p class="task-meta">담당자 미정</p></div>
+              </li>
+            </ul>
+          </div>
+          <div class="group">
+            <h4 class="group-title">진행 중 <span class="count">1</span></h4>
+            <ul class="list">
+              <li class="task-row">
+                <div class="task-date"><span class="task-day">12/20</span><span class="chip chip--overdue">2일 지남</span></div>
+                <div class="task-main"><p class="task-title">자료 조사 정리</p><p class="task-meta">서연 · 보통</p></div>
+              </li>
+            </ul>
+          </div>
+          <div class="group">
+            <h4 class="group-title">검토 중 <span class="count">1</span></h4>
+            <ul class="list">
+              <li class="task-row">
+                <div class="task-date"><span class="task-day">12/24</span><span class="chip chip--soon">D-2</span></div>
+                <div class="task-main"><p class="task-title">발표 자료 제작</p><p class="task-meta">지민 · 큼</p></div>
+              </li>
+            </ul>
+          </div>
+          <details class="group">
+            <summary class="group-title">완료 <span class="count">2</span></summary>
+            <ul class="list">
+              <li class="task-row">
+                <div class="task-date"><span class="task-day">12/15</span></div>
+                <div class="task-main"><p class="task-title">주제 선정 <span class="chip chip--done">완료</span></p><p class="task-meta">지민 · 작음</p></div>
+              </li>
+              <li class="task-row">
+                <div class="task-date"><span class="task-day">12/16</span></div>
+                <div class="task-main"><p class="task-title">역할 분담표 <span class="chip chip--done">완료</span></p><p class="task-meta">서연 · 작음</p></div>
+              </li>
+            </ul>
+          </details>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- W2 프로젝트 만들기 -->
+  <section class="frame" id="s-new-project" aria-labelledby="t-new-project">
+    <h2 class="frame-label" id="t-new-project">W2 프로젝트 만들기 <small>작은 창 · 팀원 시점</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <button class="icon-btn" type="button" aria-label="뒤로">‹</button>
+        <span class="topbar-title">2학기 캡스톤 디자인</span>
+        <span class="icon-btn" aria-hidden="true"></span>
+      </header>
+      <div class="screen-body screen-body--dimmed" aria-hidden="true">
+        <p class="placeholder-line"></p>
+        <p class="placeholder-line"></p>
+        <p class="placeholder-line placeholder-line--short"></p>
+      </div>
+      <div class="overlay" aria-hidden="true"></div>
+      <div class="sheet" role="dialog" aria-labelledby="sheet-new-project">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="sheet-new-project">프로젝트 만들기</h3>
+          <button class="icon-btn" type="button" aria-label="닫기">×</button>
+        </div>
+        <form class="form">
+          <label class="field">
+            <span class="field-label">이름</span>
+            <input class="input" type="text" value="최종 보고서 작성">
+          </label>
+          <label class="field">
+            <span class="field-label">설명 (선택)</span>
+            <input class="input" type="text">
+          </label>
+          <label class="field">
+            <span class="field-label">마감일 (선택)</span>
+            <input class="input" type="date" min="2026-12-22">
+            <span class="field-hint">오늘 이후 날짜만 고를 수 있어요</span>
+          </label>
+          <p class="callout">팀장 승인 후 시작돼요</p>
+          <button class="btn btn--primary btn--block" type="button">만들기</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- W4 담당자·마감일·크기 지정 -->
+  <section class="frame" id="s-assign" aria-labelledby="t-assign">
+    <h2 class="frame-label" id="t-assign">W4 담당자·마감일·크기 지정 <small>작은 창</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <button class="icon-btn" type="button" aria-label="뒤로">‹</button>
+        <span class="topbar-title">중간 발표 준비</span>
+        <span class="icon-btn" aria-hidden="true"></span>
+      </header>
+      <div class="screen-body screen-body--dimmed" aria-hidden="true">
+        <p class="placeholder-line"></p>
+        <p class="placeholder-line"></p>
+        <p class="placeholder-line placeholder-line--short"></p>
+      </div>
+      <div class="overlay" aria-hidden="true"></div>
+      <div class="sheet" role="dialog" aria-labelledby="sheet-title">
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="sheet-title">시연 영상 촬영</h3>
+          <button class="icon-btn" type="button" aria-label="닫기">×</button>
+        </div>
+        <form class="form">
+          <label class="field">
+            <span class="field-label">담당자</span>
+            <select class="input">
+              <option>선택하세요</option>
+              <option>지민</option>
+              <option>민수</option>
+              <option>서연</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">마감일</span>
+            <input class="input" type="date" min="2026-12-22">
+            <span class="field-hint">오늘 이후 날짜만 고를 수 있어요</span>
+          </label>
+          <fieldset class="field">
+            <legend class="field-label">크기</legend>
+            <div class="segmented">
+              <label><input type="radio" name="size"> 작음</label>
+              <label><input type="radio" name="size" checked> 보통</label>
+              <label><input type="radio" name="size"> 큼</label>
+            </div>
+          </fieldset>
+          <button class="btn btn--primary btn--block is-disabled" type="button" aria-disabled="true">저장</button>
+          <p class="field-hint">담당자와 마감일을 모두 정하면 저장할 수 있어요</p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑪ 업무 상세: 검토자 -->
+  <section class="frame" id="s-task-review" aria-labelledby="t-task-review">
+    <h2 class="frame-label" id="t-task-review">⑪ 업무 상세 <small>검토 중 · 검토자(민수) 시점</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <button class="icon-btn" type="button" aria-label="뒤로">‹</button>
+        <span class="topbar-title">업무</span>
+        <span class="icon-btn" aria-hidden="true"></span>
+      </header>
+      <div class="screen-body screen-body--with-bar">
+        <ol class="stepper" aria-label="진행 단계">
+          <li class="step is-done">할 일</li>
+          <li class="step is-done">진행 중</li>
+          <li class="step is-current" aria-current="step">검토 중</li>
+          <li class="step">완료</li>
+        </ol>
+        <p class="status-sentence status-sentence--review">민수님의 검토를 기다리고 있어요</p>
+
+        <h3 class="detail-title">발표 자료 제작</h3>
+        <p class="detail-desc">중간 발표용 슬라이드 15장. 조사 내용과 설문 결과를 반영합니다.</p>
+
+        <dl class="info-list">
+          <div><dt>담당자</dt><dd>지민</dd></div>
+          <div><dt>마감일</dt><dd>12/24 <span class="chip chip--soon">D-2</span></dd></div>
+          <div><dt>크기</dt><dd>큼</dd></div>
+          <div><dt>검토자</dt><dd>민수</dd></div>
+          <div><dt>등록한 사람</dt><dd>서연</dd></div>
+        </dl>
+      </div>
+      <footer class="action-bar">
+        <button class="btn btn--secondary" type="button">수정 요청</button>
+        <button class="btn btn--primary btn--grow" type="button">완료</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ⑪ 업무 상세: 담당자 -->
+  <section class="frame" id="s-task-start" aria-labelledby="t-task-start">
+    <h2 class="frame-label" id="t-task-start">⑪ 업무 상세 <small>할 일 · 담당자(민수) 시점</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <button class="icon-btn" type="button" aria-label="뒤로">‹</button>
+        <span class="topbar-title">업무</span>
+        <button class="icon-btn" type="button" aria-label="더 보기">⋯</button>
+      </header>
+      <div class="screen-body screen-body--with-bar">
+        <ol class="stepper" aria-label="진행 단계">
+          <li class="step is-current" aria-current="step">할 일</li>
+          <li class="step">진행 중</li>
+          <li class="step">검토 중</li>
+          <li class="step">완료</li>
+        </ol>
+        <p class="status-sentence">시작할 준비가 됐어요</p>
+
+        <h3 class="detail-title">설문지 만들기</h3>
+        <p class="detail-desc">발표 주제에 대한 수강생 의견 설문. 문항 10개 이내.</p>
+
+        <dl class="info-list">
+          <div><dt>담당자</dt><dd>민수</dd></div>
+          <div><dt>마감일</dt><dd>12/23 <span class="chip chip--soon">D-1</span></dd></div>
+          <div><dt>크기</dt><dd>작음</dd></div>
+          <div><dt>검토자</dt><dd>—</dd></div>
+          <div><dt>등록한 사람</dt><dd>민수</dd></div>
+        </dl>
+        <p class="section-note">민수님이 등록한 업무라 더 보기에서 수정·삭제할 수 있어요</p>
+      </div>
+      <footer class="action-bar">
+        <button class="btn btn--primary btn--grow" type="button">시작</button>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ⑩ 종료한 프로젝트 -->
+  <section class="frame" id="s-closed" aria-labelledby="t-closed">
+    <h2 class="frame-label" id="t-closed">⑩ 종료한 프로젝트 <small>미완료 마감 · 참여자 시점</small></h2>
+    <div class="screen">
+      <header class="topbar">
+        <button class="icon-btn" type="button" aria-label="뒤로">‹</button>
+        <span class="topbar-title">아이디어 스케치</span>
+        <button class="btn btn--text btn--sm" type="button">프로젝트 정보</button>
+      </header>
+      <div class="notice">종료한 프로젝트예요. 내용을 볼 수만 있어요</div>
+      <div class="screen-body">
+        <section class="section">
+          <h3 class="section-title">미완료 마감</h3>
+          <p class="section-note">사유: 기말 일정으로 범위를 줄였어요</p>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">기여도</h3>
+          <p class="section-note">완료한 업무를 기준으로 계산했어요. 작음 1점, 보통 3점, 큼 5점이며 반올림으로 합계가 100%가 아닐 수 있어요.</p>
+          <ul class="list">
+            <li class="contrib-row">
+              <span class="avatar" aria-hidden="true">지</span>
+              <div class="row-main">
+                <p class="row-title">지민</p>
+                <p class="row-meta">발표 초안(큼), 주제 정리(작음)</p>
+              </div>
+              <p class="contrib-value"><strong>60%</strong> · 6점</p>
+            </li>
+            <li class="contrib-row">
+              <span class="avatar" aria-hidden="true">서</span>
+              <div class="row-main">
+                <p class="row-title">서연</p>
+                <p class="row-meta">사례 조사(보통)</p>
+              </div>
+              <p class="contrib-value"><strong>30%</strong> · 3점</p>
+            </li>
+            <li class="contrib-row">
+              <span class="avatar avatar--muted" aria-hidden="true">하</span>
+              <div class="row-main">
+                <p class="row-title">하린 <span class="chip chip--left">나간 팀원</span></p>
+                <p class="row-meta">키워드 정리(작음)</p>
+              </div>
+              <p class="contrib-value"><strong>10%</strong> · 1점</p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h3 class="section-title">끝내지 못한 업무 <span class="count">1</span></h3>
+          <ul class="list">
+            <li class="task-row">
+              <div class="task-date"><span class="task-day">12/12</span></div>
+              <div class="task-main">
+                <p class="task-title">참고 사례 표 정리 <span class="chip chip--ended">미완료</span></p>
+                <p class="task-meta">서연 · 보통</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- X1 접근 불가 -->
+  <section class="frame" id="s-denied" aria-labelledby="t-denied">
+    <h2 class="frame-label" id="t-denied">X1 접근 불가</h2>
+    <div class="screen">
+      <header class="topbar">
+        <span class="topbar-title">팀플랜</span>
+        <button class="icon-btn" type="button" aria-label="메뉴">≡</button>
+      </header>
+      <div class="screen-body screen-body--center">
+        <p class="empty-text">찾을 수 없거나 볼 수 없는 화면이에요</p>
+        <a class="btn btn--primary" href="#s-home">홈으로</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 컴퓨터 화면: 프로젝트 + 업무 상세 패널 -->
+  <section class="frame frame--desktop" id="s-desktop" aria-labelledby="t-desktop">
+    <h2 class="frame-label" id="t-desktop">컴퓨터 화면 · ⑩ 프로젝트 + ⑪ 업무 상세 패널 <small>검토자(민수) 시점 · 업무를 고르면 오른쪽 패널이 열림</small></h2>
+    <div class="desktop">
+
+      <nav class="desktop-side" aria-label="내 팀과 프로젝트">
+        <p class="side-brand">팀플랜</p>
+        <a class="side-link" href="#s-home">홈</a>
+        <div class="side-group">
+          <p class="side-group-title">2학기 캡스톤 디자인</p>
+          <a class="side-link is-active" href="#s-desktop" aria-current="page">중간 발표 준비</a>
+          <a class="side-link" href="#s-team-projects">팀 보기</a>
+        </div>
+        <div class="side-group">
+          <p class="side-group-title">데이터베이스 팀플</p>
+          <a class="side-link" href="#s-desktop">데이터베이스 설계</a>
+          <a class="side-link" href="#s-desktop">팀 보기</a>
+        </div>
+      </nav>
+
+      <div class="desktop-main">
+        <div class="desktop-main-inner">
+          <div class="desktop-head">
+            <h3 class="desktop-title">중간 발표 준비</h3>
+            <button class="btn btn--secondary btn--sm" type="button">프로젝트 정보</button>
+          </div>
+          <p class="project-due">마감 1/10</p>
+          <a class="status-summary" href="#s-desktop">
+            <span class="is-overdue"><strong>지연</strong> 1</span>
+            <span class="is-soon"><strong>임박</strong> 2</span>
+            <span class="is-review"><strong>검토 대기</strong> 1</span>
+            <span class="is-unassigned"><strong>미정</strong> 2</span>
+          </a>
+
+          <section class="section">
+            <h4 class="section-title">업무</h4>
+            <form class="quick-add">
+              <label class="sr-only" for="new-task-desktop">새 업무 제목</label>
+              <input class="input" id="new-task-desktop" type="text" placeholder="업무 제목을 입력하세요">
+              <button class="btn btn--primary" type="button">추가</button>
+            </form>
+            <div class="filter-chips" role="group" aria-label="담당자 필터">
+              <button class="filter-chip is-active" type="button" aria-pressed="true">전체</button>
+              <button class="filter-chip" type="button" aria-pressed="false">미정</button>
+              <button class="filter-chip" type="button" aria-pressed="false">지민</button>
+              <button class="filter-chip" type="button" aria-pressed="false">민수</button>
+              <button class="filter-chip" type="button" aria-pressed="false">서연</button>
+            </div>
+
+            <div class="group">
+              <h5 class="group-title">할 일 <span class="count">3</span></h5>
+              <ul class="list">
+                <li class="task-row">
+                  <div class="task-date"><span class="task-day">12/23</span><span class="chip chip--soon">D-1</span></div>
+                  <div class="task-main"><p class="task-title">설문지 만들기</p><p class="task-meta">민수 · 작음</p></div>
+                </li>
+                <li class="task-row">
+                  <div class="task-date"><span class="task-day">—</span></div>
+                  <div class="task-main"><p class="task-title">시연 영상 촬영 <span class="chip chip--unassigned">미정</span></p><p class="task-meta">담당자 미정</p></div>
+                </li>
+                <li class="task-row">
+                  <div class="task-date"><span class="task-day">—</span></div>
+                  <div class="task-main"><p class="task-title">발표 대본 작성 <span class="chip chip--unassigned">미정</span></p><p class="task-meta">담당자 미정</p></div>
+                </li>
+              </ul>
+            </div>
+            <div class="group">
+              <h5 class="group-title">진행 중 <span class="count">1</span></h5>
+              <ul class="list">
+                <li class="task-row">
+                  <div class="task-date"><span class="task-day">12/20</span><span class="chip chip--overdue">2일 지남</span></div>
+                  <div class="task-main"><p class="task-title">자료 조사 정리</p><p class="task-meta">서연 · 보통</p></div>
+                </li>
+              </ul>
+            </div>
+            <div class="group">
+              <h5 class="group-title">검토 중 <span class="count">1</span></h5>
+              <ul class="list">
+                <li class="task-row is-selected" aria-current="true">
+                  <div class="task-date"><span class="task-day">12/24</span><span class="chip chip--soon">D-2</span></div>
+                  <div class="task-main"><p class="task-title">발표 자료 제작 <span class="chip chip--review">검토 대기</span></p><p class="task-meta">지민 · 큼 · 검토자 민수</p></div>
+                </li>
+              </ul>
+            </div>
+            <details class="group">
+              <summary class="group-title">완료 <span class="count">2</span></summary>
+              <ul class="list">
+                <li class="task-row">
+                  <div class="task-date"><span class="task-day">12/15</span></div>
+                  <div class="task-main"><p class="task-title">주제 선정 <span class="chip chip--done">완료</span></p><p class="task-meta">지민 · 작음</p></div>
+                </li>
+                <li class="task-row">
+                  <div class="task-date"><span class="task-day">12/16</span></div>
+                  <div class="task-main"><p class="task-title">역할 분담표 <span class="chip chip--done">완료</span></p><p class="task-meta">서연 · 작음</p></div>
+                </li>
+              </ul>
+            </details>
+          </section>
+        </div>
+      </div>
+
+      <aside class="desktop-panel" aria-labelledby="panel-title">
+        <header class="topbar">
+          <span class="topbar-title">업무</span>
+          <button class="icon-btn" type="button" aria-label="패널 닫기">×</button>
+        </header>
+        <div class="screen-body">
+          <ol class="stepper" aria-label="진행 단계">
+            <li class="step is-done">할 일</li>
+            <li class="step is-done">진행 중</li>
+            <li class="step is-current" aria-current="step">검토 중</li>
+            <li class="step">완료</li>
+          </ol>
+          <p class="status-sentence status-sentence--review">민수님의 검토를 기다리고 있어요</p>
+
+          <h3 class="detail-title" id="panel-title">발표 자료 제작</h3>
+          <p class="detail-desc">중간 발표용 슬라이드 15장. 조사 내용과 설문 결과를 반영합니다.</p>
+
+          <dl class="info-list">
+            <div><dt>담당자</dt><dd><span class="avatar" aria-hidden="true">지</span> 지민</dd></div>
+            <div><dt>마감일</dt><dd>12/24 <span class="chip chip--soon">D-2</span></dd></div>
+            <div><dt>크기</dt><dd>큼</dd></div>
+            <div><dt>검토자</dt><dd><span class="avatar" aria-hidden="true">민</span> 민수</dd></div>
+            <div><dt>등록한 사람</dt><dd>서연</dd></div>
+          </dl>
+        </div>
+        <footer class="action-bar">
+          <button class="btn btn--secondary" type="button">수정 요청</button>
+          <button class="btn btn--primary btn--grow" type="button">완료</button>
+        </footer>
+      </aside>
+
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
