@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: teamplan
+
+server:
+  address: 127.0.0.1
+  port: 8080
+
+# 인증을 연결하기 전까지 로그인한 사용자로 쓰는 개발용 사용자 ID (가상 데이터의 1번 지민)
+dev:
+  user-id: 1
+
+# 브라우저에서 API를 부를 수 있는 프론트엔드 주소. 현재 PC의 로컬 프론트엔드만 허용한다
+cors:
+  allowed-origin: http://127.0.0.1:3000

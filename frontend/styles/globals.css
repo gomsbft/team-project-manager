@@ -1,0 +1,784 @@
+/*
+  팀플랜 프로토타입 스타일
+  - docs/design-guide.md의 색, 글자, 간격, 구성 요소를 따른다.
+  - 색과 크기는 아래 변수에 모았다. 값을 바꿀 때는 변수만 고친다.
+  - 색상값은 가이드의 시작값이다. 실제 화면에서 대비를 확인하며 다듬는다.
+*/
+
+:root {
+  /* 색: 바탕과 글자 (가이드 5.1) */
+  --color-page: #ece8e1;        /* 화면들을 놓는 보드 바탕 (프로토타입 전용) */
+  --color-bg: #faf8f4;          /* 화면 바탕 */
+  --color-surface: #ffffff;     /* 작은 창, 입력란, 오른쪽 패널 */
+  --color-line: #e4e0d8;        /* 구분선, 테두리 */
+  --color-text: #1f2328;        /* 제목과 본문 */
+  --color-text-sub: #5b6168;    /* 보조 글자 */
+  --color-on-fill: #ffffff;     /* 채운 바탕 위 글자 */
+  --color-overlay: rgba(31, 35, 40, 0.4);
+
+  /* 색: 강조와 상태 */
+  --color-accent: #1f6f5c;
+  --color-accent-soft: #e5f0ec;
+  --color-overdue: #b42318;
+  --color-overdue-soft: #fbe9e7;
+  --color-soon: #b54708;
+  --color-soon-soft: #fcefe2;
+  --color-review: #5b4bc4;
+  --color-review-soft: #eeebfa;
+  --color-done: #4d6b57;
+  --color-done-soft: #e8efea;
+
+  /* 글자 (가이드 5.2) */
+  --font-base: "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --text-title: 22px;
+  --text-summary: 20px;
+  --text-section: 17px;
+  --text-body: 15px;
+  --text-small: 13px;
+
+  /* 간격 (가이드 5.3: 4의 배수) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* 모양 */
+  --radius-control: 8px;
+  --radius-sheet: 16px;
+  --radius-pill: 999px;
+  --touch-min: 44px;
+  --shadow-float: 0 4px 16px rgba(31, 35, 40, 0.12);
+
+  /* 휴대폰 화면 틀 */
+  --screen-width: 360px;
+  --screen-height: 740px;
+
+  /* 컴퓨터 화면 영역 (가이드 2.2) */
+  --desktop-side: 240px;
+  --desktop-panel: 400px;
+  --desktop-height: 760px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-base);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+p, h1, h2, h3, h4, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3, h4 { line-height: 1.3; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ───────── 보드: 화면들을 나란히 보여 주는 영역 ───────── */
+
+.board-header {
+  padding: var(--space-5) var(--space-5) 0;
+  max-width: 1200px;
+}
+.board-header h1 { font-size: var(--text-title); }
+.board-header p { color: var(--color-text-sub); margin-top: var(--space-1); }
+
+.board-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.board-nav a {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-small);
+  text-decoration: none;
+}
+
+.board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-5);
+  padding: var(--space-5);
+}
+
+.frame { width: var(--screen-width); scroll-margin-top: var(--space-4); }
+.frame--desktop { width: 100%; max-width: 1280px; }
+.frame-label {
+  font-size: var(--text-body);
+  margin-bottom: var(--space-2);
+}
+.frame-label small {
+  font-weight: normal;
+  color: var(--color-text-sub);
+  font-size: var(--text-small);
+  margin-left: var(--space-1);
+}
+
+/* ───────── 휴대폰 화면 틀 ───────── */
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--screen-width);
+  height: var(--screen-height);
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+}
+
+.screen-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+.screen-body--center {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--space-4);
+  text-align: center;
+}
+.screen-body--with-bar { padding-bottom: var(--space-5); }
+.screen-body--dimmed { pointer-events: none; }
+
+.screen-foot {
+  padding: var(--space-3) var(--space-4);
+  text-align: center;
+  border-top: 1px solid var(--color-line);
+}
+
+/* ───────── 위쪽 공통 영역 ───────── */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+.topbar-title {
+  flex: 1;
+  font-weight: 700;
+  font-size: var(--text-section);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 var(--space-2);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  font-size: 22px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ───────── 탭 ───────── */
+
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--color-line);
+}
+.tab {
+  flex: 1;
+  min-height: var(--touch-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--color-text-sub);
+  border-bottom: 3px solid transparent;
+}
+.tab.is-active {
+  color: var(--color-accent);
+  font-weight: 700;
+  border-bottom-color: var(--color-accent);
+}
+
+/* ───────── 구역과 목록 (가이드 4.5) ───────── */
+
+.summary {
+  font-size: var(--text-summary);
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: var(--space-5);
+}
+
+.section { margin-bottom: var(--space-5); }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.section-title {
+  font-size: var(--text-section);
+  margin-bottom: var(--space-2);
+}
+.section-head .section-title { margin-bottom: 0; }
+.section-note {
+  color: var(--color-text-sub);
+  font-size: var(--text-small);
+  margin-bottom: var(--space-2);
+}
+.section--danger-zone { margin-top: var(--space-6); }
+.section--spaced { margin-top: var(--space-6); }
+
+.count {
+  font-size: var(--text-body);
+  font-weight: normal;
+  color: var(--color-text-sub);
+  margin-left: var(--space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.divider-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--color-text-sub);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.divider-label::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--color-line);
+}
+
+.list > li + li { border-top: 1px solid var(--color-line); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+}
+.row--link { cursor: pointer; }
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-weight: 600; }
+.row-meta { color: var(--color-text-sub); font-size: var(--text-small); }
+.row-actions { display: flex; gap: var(--space-2); }
+.chevron { color: var(--color-text-sub); font-size: 22px; }
+
+/* ───────── 업무 줄: 왼쪽에 마감일 (가이드 4.1) ───────── */
+
+.task-row {
+  display: flex;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3) 0;
+  cursor: pointer;
+}
+.task-row.is-selected {
+  margin: 0 calc(var(--space-2) * -1);
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+  background: var(--color-accent-soft);
+  border-radius: var(--radius-control);
+}
+.task-date {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 72px;
+  flex-shrink: 0;
+}
+.task-day {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.task-dday { color: var(--color-text-sub); font-size: var(--text-small); }
+.task-main { flex: 1; min-width: 0; }
+.task-title {
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.task-meta { color: var(--color-text-sub); font-size: var(--text-small); }
+
+/* ───────── 칩 (가이드 4.2, 4.3): 색 + 글자 + 모양 ───────── */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-small);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+/* 남은 날짜 */
+.chip--soon { border-color: var(--color-soon); color: var(--color-soon); }                        /* 마감 임박: 테두리 */
+.chip--overdue { background: var(--color-overdue); color: var(--color-on-fill); }               /* 지연: 채움 */
+/* 업무 상태 */
+.chip--todo { border-color: var(--color-text-sub); color: var(--color-text-sub); }              /* 할 일 */
+.chip--progress { border-color: var(--color-accent); color: var(--color-accent); }              /* 진행 중 */
+.chip--review { background: var(--color-review-soft); color: var(--color-review); }             /* 검토 중, 검토 대기 */
+.chip--done { background: var(--color-done-soft); color: var(--color-done); }                   /* 완료 */
+.chip--done::before { content: "✓"; margin-right: var(--space-1); }
+.chip--revise { background: var(--color-soon-soft); color: var(--color-soon); }                 /* 수정 요청 */
+.chip--ended { border: 1px dashed var(--color-text-sub); color: var(--color-text-sub); }        /* 미완료, 중단 */
+/* 사람 */
+.chip--unassigned { border: 1px dashed var(--color-text-sub); color: var(--color-text-sub); }   /* 담당자 미정 */
+.chip--left { background: var(--color-line); color: var(--color-text-sub); }                    /* 나간 팀원 */
+
+/* ───────── 프로젝트 ───────── */
+
+.project-due { color: var(--color-text-sub); font-size: var(--text-small); }
+
+/* 상태 요약 띠 */
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 var(--space-5);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.status-summary span + span::before {
+  content: "·";
+  margin-right: var(--space-3);
+  color: var(--color-text-sub);
+}
+.status-summary .is-overdue strong { color: var(--color-overdue); }
+.status-summary .is-soon strong { color: var(--color-soon); }
+.status-summary .is-review strong { color: var(--color-review); }
+.status-summary .is-unassigned strong { color: var(--color-text-sub); }
+
+.quick-add {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.quick-add .input { flex: 1; }
+
+.filter-chips {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.filter-chip {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  cursor: pointer;
+}
+.filter-chip.is-active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-fill);
+  font-weight: 700;
+}
+
+.group { margin-top: var(--space-4); }
+.group-title {
+  font-size: var(--text-section);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+details.group > summary { cursor: pointer; }
+
+/* 상태 안내 띠 (가이드 4.8) */
+.notice {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-done-soft);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-small);
+}
+
+.contrib-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+.contrib-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ───────── 사람 표시 (가이드 4.4) ───────── */
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+.avatar--muted {
+  background: var(--color-line);
+  color: var(--color-text-sub);
+}
+
+/* ───────── 초대 링크 ───────── */
+
+.invite {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.invite-link {
+  flex: 1;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ───────── 업무 상세 (가이드 3.3) ───────── */
+
+.stepper {
+  display: flex;
+  margin-bottom: var(--space-3);
+}
+.step {
+  flex: 1;
+  position: relative;
+  padding-top: 22px;
+  text-align: center;
+  font-size: var(--text-small);
+  color: var(--color-text-sub);
+}
+.step::before {   /* 단계 점 */
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--color-line);
+  background: var(--color-bg);
+  z-index: 1;
+}
+.step + .step::after {   /* 단계 사이 선 */
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 50%;
+  width: 100%;
+  border-top: 2px solid var(--color-line);
+}
+.step.is-done + .step::after { border-top-color: var(--color-accent); }
+.step.is-done::before { background: var(--color-accent); border-color: var(--color-accent); }
+.step.is-current { color: var(--color-accent); font-weight: 700; }
+.step.is-current::before {
+  background: var(--color-surface);
+  border: 4px solid var(--color-accent);
+}
+
+.status-sentence {
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  margin-bottom: var(--space-5);
+}
+.status-sentence--review { border-left-color: var(--color-review); }
+
+.detail-title { font-size: var(--text-title); }
+.detail-desc { margin: var(--space-2) 0 var(--space-5); color: var(--color-text-sub); }
+
+.info-list > div {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  border-top: 1px solid var(--color-line);
+}
+.info-list dt { width: 96px; flex-shrink: 0; color: var(--color-text-sub); font-size: var(--text-small); }
+.info-list dd { flex: 1; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; }
+
+/* 아래 고정 행동 영역 (가이드 4.6) */
+.action-bar {
+  display: flex;
+  gap: var(--space-2);
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+/* ───────── 버튼 (가이드 4.7) ───────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  font-size: var(--text-body);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+}
+.btn--primary { background: var(--color-accent); color: var(--color-on-fill); min-height: 48px; }
+.btn--secondary { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-surface); }
+.btn--danger { background: var(--color-overdue); color: var(--color-on-fill); }
+.btn--text { padding: 0 var(--space-2); color: var(--color-accent); font-weight: 600; }
+.btn--sm { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-small); }
+.btn--block { width: 100%; }
+.btn--grow { flex: 1; }
+.action-bar .btn { min-height: 48px; }
+.btn.is-disabled { opacity: 0.4; cursor: not-allowed; }
+
+.link-row { display: flex; justify-content: center; gap: var(--space-2); flex-wrap: wrap; }
+.link-row--spaced { margin: var(--space-3) 0; }
+.logo-box {
+  font-size: var(--text-title);
+  font-weight: 800;
+  color: var(--color-accent);
+  padding: var(--space-5) 0;
+}
+
+/* ───────── 입력 (가이드 4.9) ───────── */
+
+.form { display: flex; flex-direction: column; gap: var(--space-4); text-align: left; }
+.field { display: flex; flex-direction: column; gap: var(--space-1); border: 0; padding: 0; margin: 0; }
+.field-label { font-size: var(--text-small); font-weight: 700; padding: 0; }
+.field-hint { font-size: var(--text-small); color: var(--color-text-sub); }
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+.input:disabled { background: var(--color-bg); }
+.input:focus { border-color: var(--color-accent); }
+.input:focus, .btn:focus-visible, .icon-btn:focus-visible, .filter-chip:focus-visible,
+.tab:focus-visible, .board-nav a:focus-visible, .side-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.segmented label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--touch-min);
+  accent-color: var(--color-accent);
+}
+.segmented label + label { border-left: 1px solid var(--color-line); }
+
+/* 오류와 안내 */
+.input--error { border: 2px solid var(--color-overdue); }
+.field-error { font-size: var(--text-small); font-weight: 700; color: var(--color-overdue); }
+.field-error::before { content: "! "; }
+
+.alert {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-overdue-soft);
+  border: 1px solid var(--color-overdue);
+  border-radius: var(--radius-control);
+  text-align: left;
+}
+.alert-title { font-weight: 700; color: var(--color-overdue); }
+
+.callout {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-control);
+  font-size: var(--text-small);
+}
+.form .callout { margin-top: 0; }
+
+/* ───────── 작은 창 (가이드 4.10) ───────── */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--color-overlay);
+}
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  box-shadow: var(--shadow-float);
+}
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.sheet-title { font-size: var(--text-section); }
+.sheet .input, .sheet .segmented { background: var(--color-bg); }
+
+.placeholder-line {
+  height: 14px;
+  margin-bottom: var(--space-4);
+  background: var(--color-line);
+  border-radius: var(--radius-control);
+}
+.placeholder-line--short { width: 60%; }
+
+/* ───────── 빈 화면 (가이드 4.11) ───────── */
+
+.empty-text { color: var(--color-text-sub); }
+
+/* ───────── 컴퓨터 화면: 세 영역 (가이드 2.2) ───────── */
+
+.desktop {
+  display: grid;
+  grid-template-columns: var(--desktop-side) minmax(0, 1fr) var(--desktop-panel);
+  height: var(--desktop-height);
+  overflow: hidden;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sheet);
+}
+
+.desktop-side {
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-3);
+  border-right: 1px solid var(--color-line);
+}
+.side-brand {
+  font-size: var(--text-section);
+  font-weight: 800;
+  color: var(--color-accent);
+  padding: 0 var(--space-2) var(--space-4);
+}
+.side-group { margin-top: var(--space-4); }
+.side-group-title {
+  padding: 0 var(--space-2) var(--space-1);
+  font-size: var(--text-small);
+  font-weight: 700;
+  color: var(--color-text-sub);
+}
+.side-link {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-control);
+  text-decoration: none;
+}
+.side-link.is-active {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.desktop-main {
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+.desktop-main-inner { max-width: 720px; }
+.desktop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.desktop-title { font-size: var(--text-title); }
+
+.desktop-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-line);
+  box-shadow: var(--shadow-float);
+}
+.desktop-panel .topbar { padding-left: var(--space-4); }
+.desktop-panel .topbar-title { padding: 0; }
+.desktop-panel .screen-body { padding: var(--space-5); }
+.desktop-panel .status-sentence { background: var(--color-bg); }
+
+/* ───────── 실제 앱 화면 (frontend에서 추가) ─────────
+   프로토타입의 .screen은 휴대폰 모양 틀(고정 크기, 둥근 테두리)이다.
+   실제 화면에서는 휴대폰 한 열 폭을 기준으로 창 높이를 채운다. */
+
+.screen--app {
+  width: 100%;
+  max-width: var(--screen-width);
+  height: auto;
+  min-height: 100vh;
+  margin: 0 auto;
+  overflow: visible;
+  border-top: 0;
+  border-bottom: 0;
+  border-radius: 0;
+}
