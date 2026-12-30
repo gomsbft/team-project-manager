@@ -1,0 +1,6 @@
+# 이 파일을 application-local.yaml로 복사하고 secret 값을 채운다.
+# application-local.yaml은 Git에 올리지 않는다.
+# 키 만들기: openssl rand -base64 32   (Base64로 풀었을 때 32바이트 이상이어야 한다)
+teamplan:
+  jwt:
+    secret:

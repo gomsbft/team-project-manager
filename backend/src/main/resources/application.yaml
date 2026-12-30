@@ -1,14 +1,19 @@
 spring:
   application:
     name: teamplan
+  profiles:
+    # 따로 지정하지 않으면 application-local.yaml(서명 키)을 함께 읽는다
+    default: local
 
 server:
   address: 127.0.0.1
   port: 8080
 
-# 인증을 연결하기 전까지 로그인한 사용자로 쓰는 개발용 사용자 ID (가상 데이터의 1번 지민)
-dev:
-  user-id: 1
+teamplan:
+  jwt:
+    issuer: teamplan
+    access-token-minutes: 30
+    # 서명 키 teamplan.jwt.secret은 Git에 올리지 않는 application-local.yaml에 둔다 (예시: application-local.example.yaml)
 
 # 브라우저에서 API를 부를 수 있는 프론트엔드 주소. 현재 PC의 로컬 프론트엔드만 허용한다
 cors:

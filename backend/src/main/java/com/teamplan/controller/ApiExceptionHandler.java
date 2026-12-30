@@ -18,6 +18,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.teamplan.dto.ErrorResponse;
 import com.teamplan.dto.FieldErrorResponse;
+import com.teamplan.service.ApiException;
 
 /** 실패한 요청을 api-spec 2.4 오류 형식으로 바꾼다 */
 @RestControllerAdvice
@@ -42,6 +43,14 @@ public class ApiExceptionHandler {
     public ResponseEntity<ErrorResponse> handleBadRequest(Exception exception) {
         ErrorResponse body = new ErrorResponse("VALIDATION", VALIDATION_MESSAGE, null, null);
         return new ResponseEntity<>(body, HttpStatus.BAD_REQUEST);
+    }
+
+    /** fields·details가 필요한 오류 (예: DUPLICATE_EMAIL, INVALID_CREDENTIALS, EMAIL_NOT_VERIFIED) */
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ErrorResponse> handleApiException(ApiException exception) {
+        ErrorResponse body = new ErrorResponse(exception.getCode(), exception.getMessage(),
+                exception.getFields(), exception.getDetails());
+        return new ResponseEntity<>(body, exception.getStatus());
     }
 
     /** 없는 주소 → 404 NOT_FOUND */
@@ -82,6 +91,9 @@ public class ApiExceptionHandler {
     private String forbiddenMessage(String reason) {
         if (reason.equals("PROJECT_NOT_ACTIVE")) {
             return "진행 중인 프로젝트에서만 할 수 있어요";
+        }
+        if (reason.equals("INVALID_TRANSITION")) {
+            return "지금 업무 상태에서는 할 수 없어요";
         }
         return "이 작업을 할 권한이 없어요";
     }

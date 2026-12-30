@@ -14,12 +14,12 @@
   │  화면 요청, 버튼 동작
   ▼
 Next.js (frontend, :3000) ── 화면과 화면 상태
-  │  /api/* HTTP + JSON, JWT 쿠키(Access·Refresh), CSRF 헤더
+  │  /api/* HTTP + JSON, Authorization: Bearer <Access JWT> (2026-12-29 변경, 7.1)
   ▼
 Spring Boot (backend, :8080) ── 인증(JWT 발급·검증), 권한·정책, 상태 전이, 계산
   │  Spring Data JPA                └─ SMTP: 인증 메일, 비밀번호 재설정 메일
   ▼
-MySQL (:3306) ── 영속 데이터, Refresh 토큰
+MySQL (:3306) ── 영속 데이터 (Refresh 토큰은 보류)
 ```
 
 | 기술 | 맡는 일 | 맡지 않는 일 |
@@ -61,12 +61,9 @@ MySQL (:3306) ── 영속 데이터, Refresh 토큰
    - 잠긴 계정이면 `LOGIN_LOCKED` 오류를 돌려준다.
    - 비밀번호가 틀리면 실패 횟수를 1 늘린다. 4번째에는 경고를 함께 주고, 5번째에는 잠근다.
    - 맞으면 실패 횟수를 0으로 되돌린다.
-   - `JwtProvider`로 Access JWT(30분)를 만든다.
-   - Refresh 토큰(30일)도 만든다. 임의 문자열을 쓰고, 해시만 `RefreshTokenRepository`로 저장한다.
-3. 응답에 두 토큰이 HttpOnly 쿠키로 실린다. 화면은 원래 가려던 주소나 ⑦로 이동한다. 메일 인증 전이면 로그인은 된 상태로 ③으로 보낸다.
-4. 이후 Access가 만료되면 화면은 `POST /api/auth/refresh`를 부른다.
-   - 서버는 Refresh 토큰을 확인하고, 기존 토큰을 지운 뒤 Access와 Refresh를 새로 발급한다.
-   - 새 Refresh는 그때부터 30일 동안 유효하다. 이렇게 "마지막 사용 후 30일 유지"(ui-spec 2장)를 지킨다.
+   - `JwtEncoder`(HS256)로 Access JWT(30분)를 만든다. `sub`는 회원 ID다.
+3. 응답 본문에 Access 토큰이 실린다(api-spec AUTH-4). 화면은 React 메모리 상태(`AuthContext`)에만 두고 요청마다 `Authorization: Bearer` 헤더로 보낸다. 새로고침하면 사라져 다시 로그인한다(2026-12-29). 원래 가려던 주소나 ⑦로 이동하고, 메일 인증 전이면 ③으로 보낸다.
+4. Access가 만료되면 다시 로그인한다. Refresh 토큰과 "마지막 사용 후 30일 유지"(ui-spec 2장)는 보류했다(2026-12-29, 7.1).
 
 **② 홈 열기 (F2)**
 1. ⑦ 화면에서 `GET /api/home`을 보낸다.
@@ -147,10 +144,10 @@ task
 
 | 항목 | 방법 |
 |---|---|
-| 인증 | `SessionCreationPolicy.STATELESS`로 서버 세션을 쓰지 않는다. `JwtAuthenticationFilter`가 쿠키의 Access JWT를 검증하고 사용자를 DB에서 불러온다. 탈퇴했거나 잠긴 사용자는 여기서 막는다 |
+| 인증 | `SessionCreationPolicy.STATELESS`로 서버 세션을 쓰지 않는다. Spring Security OAuth2 Resource Server의 `JwtDecoder`가 `Authorization: Bearer` 헤더의 Access JWT를 검증한다(서명 HS256, `iss`, `exp`, 필수 클레임 `sub`·`iat`·`exp`). Controller가 `@AuthenticationPrincipal Jwt`의 `sub`로 회원을 불러오고, 없거나 탈퇴·잠긴 회원이면 401로 막는다(2026-12-29 변경) |
 | 로그인 사용자 | 필터가 만든 인증 정보에서 사용자 id를 꺼내 Controller 인자로 주입한다 |
 | 메일 인증 전 | 로그인과 `/api/auth/**`, `/api/me`는 허용한다. 그 밖의 API는 `EMAIL_NOT_VERIFIED`로 막는다 |
-| CSRF | `CookieCsrfTokenRepository`를 쓴다. 서버가 `XSRF-TOKEN` 쿠키를 주고, 화면이 상태를 바꾸는 요청마다 `X-XSRF-TOKEN` 헤더에 담아 보낸다 |
+| CSRF | 쓰지 않는다. 브라우저가 Bearer 헤더를 자동으로 보내지 않아 CSRF 공격이 성립하지 않는다(2026-12-29 변경) |
 | 운영자 | `User.role=ADMIN`으로 구분한다. `/api/admin/**`는 ADMIN만 호출할 수 있다 |
 | 팀 소속 확인 | 팀·프로젝트·업무를 조회할 때 현재 팀원인지 먼저 확인한다. 아니면 `NOT_FOUND`를 돌려준다(X1은 이유를 구분하지 않음) |
 | 시간 | `Clock` 빈(Asia/Seoul)을 주입한다. 마감일은 `LocalDate`, 시각은 `Instant`로 저장한다. 테스트에서 오늘 날짜를 고정할 수 있다 |
@@ -248,6 +245,7 @@ task
 | DELETE | `/api/projects/{projectId}` | C1 거절된 프로젝트 삭제 | ⑧, ⑩ |
 | POST | `/api/projects/{projectId}/approve`, `/reject`, `/resubmit`, `/cancel` | C1 승인·거절(이유)·다시 요청·취소 | ⑦, ⑩, W2, W6 |
 | POST | `/api/projects/{projectId}/participants` | C2 추가 | W3 |
+| GET | `/api/projects/{projectId}/participants` | E1 W5 검토자 후보(현재 참여자 목록, 2026-12-29 추가) | W5 |
 | GET | `/api/projects/{projectId}/participants/{userId}/removal-preview` | C2 제외 시 바뀌는 업무 | W3, W8 |
 | DELETE | `/api/projects/{projectId}/participants/{userId}` | C2 제외 | W3 |
 | POST | `/api/projects/{projectId}/close-requests` | G1 종료 요청 또는 바로 종료 | W7 |
@@ -322,8 +320,7 @@ task
 | 404 응답 또는 없는 경로 | X1 접근 불가 | 전·후 |
 
 로그인이 필요한 경로는 공통 레이아웃에서 `GET /api/me`로 확인한다.
-- 401을 받으면 `POST /api/auth/refresh`를 한 번 시도한다.
-- 그래도 실패하면 `/login?next=원래주소`로 보낸다.
+- `UNAUTHENTICATED`(401)를 받으면 보관한 토큰을 지우고 `/login?next=원래주소`로 보낸다. Refresh는 보류했다(2026-12-29).
 - `EMAIL_NOT_VERIFIED`면 `/verify-email`로 보낸다.
 
 ### 5.2 폴더
@@ -336,7 +333,7 @@ frontend
 │   ├─ people/     Avatar, PersonName(미정·나간 팀원 표시)
 │   ├─ sheets/     W1~W7 작은 창, ConfirmDialog(W8)
 │   └─ common/     Button, Field, Toast, EmptyState, TopBar, SideNav
-├─ lib/api/        fetch 래퍼(CSRF 헤더, 401이면 refresh 후 한 번 재시도, 오류 코드 처리),
+├─ lib/api/        fetch 래퍼(Bearer 헤더, 401이면 토큰을 지우고 ①로, 오류 코드 처리),
 │                  도메인별 호출 함수
 ├─ lib/hooks/      useHome, useProject, useTask 같은 조회·갱신 훅
 ├─ types/          API 요청·응답 타입
@@ -379,7 +376,7 @@ frontend
 
 - **연결 방식(2026-12-28 변경):** 화면은 환경 변수 `NEXT_PUBLIC_API_BASE_URL`(예: `http://127.0.0.1:8080`)에 `/api/...`를 붙여 백엔드를 직접 부른다. Next.js rewrites는 쓰지 않는다.
 - 화면과 API의 출처가 달라서 백엔드에 CORS를 설정한다. 허용하는 출처는 `cors.allowed-origin`(현재 `http://127.0.0.1:3000`) 하나다. `localhost:3000`으로 열면 출처가 달라 막힌다.
-- 인증을 연결할 때 JWT·CSRF 쿠키를 다른 포트로 주고받기 위한 설정(`credentials`, CORS의 쿠키 허용)을 함께 정한다.
+- 인증은 Bearer 헤더로 하므로 쿠키를 허용하지 않는다. CORS는 메서드 `GET`·`POST`, 헤더 `Authorization`·`Content-Type`만 허용한다(2026-12-29).
 
 ### 6.2 저장소와 설정
 
@@ -394,7 +391,8 @@ team-project-manager/
 | 위치 | 파일 | 내용 |
 |---|---|---|
 | backend | `application.yml` | 공통 설정, 시간대 Asia/Seoul |
-| backend | `application-local.yml` | DB 주소·계정, 로그 메일 사용, `ddl-auto`, JWT 서명 키, 토큰 유효 시간(Access 30분, Refresh 30일) |
+| backend | `application.yaml` | 공통 설정. `teamplan.jwt.issuer`, `teamplan.jwt.access-token-minutes`(30), `cors.allowed-origin` |
+| backend | `application-local.yaml` | Git에 올리지 않는다. JWT 서명 키 `teamplan.jwt.secret`(Base64, 32바이트 이상). 예시는 `application-local.example.yaml`. DB를 연결하면 DB 주소·계정도 둔다 |
 | frontend | `.env.local` | 백엔드 주소 `NEXT_PUBLIC_API_BASE_URL`. 예시는 `.env.example` |
 
 - 백엔드는 Java 17과 Gradle, 프론트엔드는 TypeScript로 만든다.
@@ -414,9 +412,9 @@ team-project-manager/
 
 | 구분 | 항목 | 결정 | 이유 |
 |---|---|---|---|
-| 인증 | 인증 방식 | JWT를 HttpOnly 쿠키에 보관 | 화면의 JavaScript가 토큰을 읽을 수 없어 XSS로 토큰이 새지 않는다 |
-| 인증 | 토큰 구성 | Access JWT 30분 + Refresh 토큰 30일. Refresh는 해시로 MySQL에 저장하고 쓸 때마다 새로 발급 | "마지막 사용 후 30일 유지"와 로그아웃·재설정 때의 무효화를 지키면서 새 서버를 두지 않는다 |
-| 인증 | CSRF 보호 | Spring Security CSRF 토큰(`XSRF-TOKEN` 쿠키 → `X-XSRF-TOKEN` 헤더) | 쿠키로 인증하므로 필요하다. fetch 래퍼 한 곳에서 처리한다 |
+| 인증 | 인증 방식 | Spring Security OAuth2 Resource Server, `JwtEncoder`·`JwtDecoder`(HS256). `Authorization: Bearer` 헤더로 보내고 쿠키는 쓰지 않는다. 화면은 토큰을 React 메모리 상태에만 둔다. 새로고침하거나 탭을 닫으면 다시 로그인하고, 로그아웃하면 지운다(2026-12-29 변경. 처음 결정은 HttpOnly 쿠키, 그다음 sessionStorage) | 사용자 결정. 별도 인증 서버 없이 Stateless API로 만든다. 브라우저 저장소에 두지 않아 저장소를 노리는 XSS로는 읽히지 않지만, 화면 코드는 토큰을 읽을 수 있으므로 다른 곳에 복사하거나 로그로 남기지 않는다 |
+| 인증 | 토큰 구성 | Access JWT 30분만 쓴다. Refresh 토큰과 "마지막 사용 후 30일 유지"는 보류하고 DB를 연결하는 단계에서 다시 정한다(2026-12-29) | 사용자 결정. 30분이 지나면 다시 로그인한다 |
+| 인증 | CSRF 보호 | 쓰지 않는다(2026-12-29 변경. 이전 결정은 `XSRF-TOKEN` 쿠키) | Bearer 헤더 인증에는 CSRF 공격이 성립하지 않는다 |
 | 인증 | 메일 인증 전 계정 | 로그인은 허용하고, 팀 관련 API는 `EMAIL_NOT_VERIFIED`로 막아 ③으로 보낸다 | ③의 "인증 메일 다시 받기"를 로그인한 사용자 기준으로 처리할 수 있다 |
 | 인증 | 로그인 실패 횟수 | 계정별 | ui-spec ①의 "같은 계정에 5번 연속" 기준과 같다 |
 | 인증 | 비밀번호 저장 | BCrypt | Spring Security 기본 |
@@ -440,7 +438,7 @@ team-project-manager/
   - 잠긴 사람
   - 내보낸 팀원
   - 제외된 참여자
-- 로그아웃한 브라우저에서는 쿠키를 지우므로 A2의 "로그아웃한 뒤에는 팀 화면을 열 수 없다"를 지킨다.
+- 로그아웃하면 화면이 보관한 토큰을 지우므로 A2의 "로그아웃한 뒤에는 팀 화면을 열 수 없다"를 지킨다(로그아웃 화면은 아직 없음).
 
 ### 7.2 남은 결정
 

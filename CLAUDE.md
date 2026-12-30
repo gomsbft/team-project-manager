@@ -4,9 +4,10 @@
 
 현재 단계: 기획, 화면 설계, 시스템 설계, 개발 계획(`docs/development-plan.md`)을 마쳤다. 개발에 쓰는 기술은 아래 "개발 업무 규칙"의 기술 스택을 따른다. 코드는 아직 없다.
 
-현재 작업 범위(2026-12-28, 자세한 내용은 `docs/development-plan.md` "현재 단계"):
-- 업무 등록(TASK-1)과 업무 목록 조회(TASK-12)만 구현한다. `@Repository` 일반 클래스와 `ArrayList`로 로컬에서만 개발하고, MySQL·JPA 연결과 인증은 다음 단계에서 한다.
-- AI: 프로젝트 구성, DTO, Controller, 데이터 모델, 임시 Repository, 목록 조회 기능, 프론트엔드
+현재 작업 범위(2026-12-28, 2026-12-29 인증 추가, 자세한 내용은 `docs/development-plan.md` "현재 단계"):
+- 업무 등록(TASK-1), 업무 목록 조회(TASK-12), 회원가입·로그인(AUTH-1, AUTH-4, AUTH-8), 업무 상세와 상태 변경(TASK-2, TASK-6~11, 참여자 목록 PROJ-12)을 구현한다. `@Repository` 일반 클래스와 `ArrayList`로 로컬에서만 개발하고, MySQL·JPA 연결은 다음 단계에서 한다.
+- 인증은 Bearer Access JWT(30분)다. 화면은 토큰을 React 메모리 상태에만 둔다. Refresh와 30일 로그인 유지, 메일 발송은 보류했다(architecture 7.1).
+- AI: 프로젝트 구성, DTO, Controller, 데이터 모델, 임시 Repository, 목록 조회 기능, 프론트엔드, 업무 상태 변경 Service(2026-12-29 사용자 결정)
 - 사용자: 업무 등록 Service의 핵심 메서드. AI는 이 메서드의 이름·매개변수·반환형만 만들고 본문은 작성하거나 고치지 않는다.
 
 ## 문서 구조
@@ -91,7 +92,7 @@
 
 ### 패키지와 클래스 구조
 
-- 패키지는 `controller`, `service`, `repository`, `dto`, `entity`로 나눈다.
+- 패키지는 `controller`, `service`, `repository`, `dto`, `entity`로 나눈다. 보안 설정(`SecurityConfig`)만 `config` 패키지에 둔다(2026-12-29 승인).
 - Controller
   - `@RestController`와 `@GetMapping`, `@PostMapping`, `@PutMapping`, `@PatchMapping`, `@DeleteMapping` 중 필요한 것을 쓴다.
   - 요청은 `@PathVariable`, `@RequestParam`, `@RequestBody`로 받는다.

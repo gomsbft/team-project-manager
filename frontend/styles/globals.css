@@ -782,3 +782,23 @@ details.group > summary { cursor: pointer; }
   border-bottom: 0;
   border-radius: 0;
 }
+
+/* ───────── 실제 화면용: 작은 창과 아래 고정 영역 (2026-12-29) ─────────
+   프로토타입은 고정 크기 틀 안에 그리므로, 실제 화면에서는 창 기준으로 붙인다. 값은 :root 변수를 쓴다. */
+.screen--app .overlay {
+  position: fixed;
+  z-index: 10;
+}
+.screen--app .sheet {
+  position: fixed;
+  z-index: 11;
+  max-width: var(--screen-width);
+  margin: 0 auto;
+}
+.screen--app .action-bar {
+  position: sticky;
+  bottom: 0;
+}
+.screen--app .screen-body--with-bar { flex: 1; }
+.task-title a { color: inherit; text-decoration: none; }
+textarea.input { padding: var(--space-2) var(--space-3); resize: vertical; }

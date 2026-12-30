@@ -4,8 +4,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import AppMenu from "@/components/common/AppMenu";
 import TaskRow from "@/components/task/TaskRow";
+import { firstErrorMessage } from "@/lib/api/request";
 import { createTask, getProjectTasks } from "@/lib/api/tasks";
+import { useRequireLogin } from "@/lib/auth/AuthContext";
 
 const GROUPS = [
   { status: "TODO", title: "할 일" },
@@ -15,6 +18,7 @@ const GROUPS = [
 ];
 
 export default function ProjectTasks({ projectId }) {
+  const { token, handleAuthError } = useRequireLogin();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
@@ -28,19 +32,25 @@ export default function ProjectTasks({ projectId }) {
 
   async function loadTasks() {
     try {
-      const rows = await getProjectTasks(projectId);
+      const rows = await getProjectTasks(token, projectId);
       setTasks(rows);
       setLoadError(null);
     } catch (error) {
+      if (handleAuthError(error)) {
+        return;
+      }
       setLoadError(error);
     } finally {
       setLoading(false);
     }
   }
 
+  // 토큰이 없으면 useRequireLogin이 ①로 보낸다
   useEffect(() => {
-    loadTasks();
-  }, [projectId]);
+    if (token !== null) {
+      loadTasks();
+    }
+  }, [projectId, token]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -52,11 +62,14 @@ export default function ProjectTasks({ projectId }) {
     setSubmitError("");
 
     try {
-      await createTask(projectId, title);
+      await createTask(token, projectId, title);
       setTitle("");
       await loadTasks();
     } catch (error) {
-      setSubmitError(makeSubmitErrorMessage(error));
+      if (handleAuthError(error)) {
+        return;
+      }
+      setSubmitError(firstErrorMessage(error));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -69,6 +82,10 @@ export default function ProjectTasks({ projectId }) {
       inputRef.current.focus();
     }
   }, [submitting]);
+
+  if (token === null) {
+    return null;
+  }
 
   if (loadError !== null && loadError.status === 404) {
     return (
@@ -129,6 +146,7 @@ export default function ProjectTasks({ projectId }) {
     <div className="screen screen--app">
       <header className="topbar">
         <span className="topbar-title">{projectName}</span>
+        <AppMenu />
       </header>
       <div className="screen-body">
         <section className="section">
@@ -172,12 +190,4 @@ export default function ProjectTasks({ projectId }) {
       </div>
     </div>
   );
-}
-
-/** 입력값 오류면 항목별 문구를, 그 밖에는 서버의 문구를 보여 준다 */
-function makeSubmitErrorMessage(error) {
-  if (error.code === "VALIDATION" && error.fields && error.fields.length > 0) {
-    return error.fields[0].message;
-  }
-  return error.message;
 }

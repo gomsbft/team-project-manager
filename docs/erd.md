@@ -273,6 +273,8 @@ erDiagram
 
 **목적:** "마지막 사용 후 30일 로그인 유지"를 위한 Refresh 토큰을 저장한다(architecture 7.1).
 
+> 보류(2026-12-29). 인증을 Bearer Access 토큰(30분)으로 바꾸고 Refresh를 미뤘다. 30일 유지를 다시 정할 때 이 테이블을 쓸지 함께 정한다.
+
 | 컬럼 | 자료형 | 필수 | 기본값 | 설명 |
 |---|---|---|---|---|
 | id | BIGINT | Y | AUTO_INCREMENT | PK |

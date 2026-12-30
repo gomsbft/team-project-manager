@@ -17,6 +17,9 @@
 | 날짜 형식 | `YYYY-MM-DD`. 한국 날짜 |
 | 목록 페이지 나누기 | 하지 않는다 |
 | JSON 필드 이름 | camelCase |
+| 인증 방식 (2026-12-29) | Access JWT(30분)를 응답 본문으로 주고, 화면은 `Authorization: Bearer` 헤더로 보낸다. 쿠키와 CSRF 토큰은 쓰지 않는다. Refresh(30일 유지)는 보류 |
+| 메일 인증 (2026-12-29) | 정책(2.2)은 지키고 메일 발송(AUTH-2, AUTH-3)만 보류. 가입한 계정은 메일 인증 전 상태다 |
+| 참여자 목록 API (2026-12-29) | PROJ-12 `GET /api/projects/{projectId}/participants`를 둔다. PROJ-2를 부르지 않고 W5 검토자 후보를 받는다. 내용은 PROJ-2의 `participants`와 같다 |
 | 업무 목록 API (2026-12-28) | TASK-12 `GET /api/projects/{projectId}/tasks`를 둔다. PROJ-2를 부르지 않고 업무 목록만 받을 수 있다. 목록 내용과 순서는 PROJ-2의 `tasks`와 같다 |
 
 ## 2. 공통 규칙
@@ -37,9 +40,9 @@
 
 | 항목 | 규칙 |
 |---|---|
-| 인증 | `access_token`(30분)과 `refresh_token`(30일) HttpOnly 쿠키. 화면 코드는 토큰을 직접 다루지 않는다 |
-| 401 처리 | 화면은 `POST /api/auth/refresh`를 한 번 시도하고, 실패하면 `/login?next=`로 보낸다 |
-| CSRF | GET이 아닌 모든 요청은 `X-XSRF-TOKEN` 헤더에 `XSRF-TOKEN` 쿠키 값을 담는다. 쿠키가 없으면 먼저 `GET /api/auth/csrf`를 부른다 |
+| 인증 | `Authorization: Bearer <accessToken>` 헤더. Access JWT는 30분 동안 유효하고 `sub`가 회원 ID다. 쿠키는 쓰지 않는다(2026-12-29 변경) |
+| 401 처리 | 화면은 토큰을 지우고 `/login?next=`로 보낸다. Refresh(AUTH-5)는 보류 |
+| CSRF | 쓰지 않는다. Bearer 헤더 인증에는 필요 없다(2026-12-29 변경) |
 | 메일 인증 | 인증하지 않은 계정은 `/api/auth/**`와 `/api/me`만 쓸 수 있다. 그 밖의 API는 `EMAIL_NOT_VERIFIED`를 돌려준다 |
 | 팀 소속 | 현재 팀원이 아닌 팀과 그 하위(프로젝트, 업무, 신청)는 이유를 구분하지 않고 `NOT_FOUND`를 돌려준다(X1) |
 | 운영자 | `/api/admin/**`는 `users.role = 'ADMIN'`만 호출할 수 있다 |
@@ -94,7 +97,7 @@
 |---|---|---|---|
 | `VALIDATION` | 400 | 입력값이 조건에 맞지 않음 | 입력란 아래에 `fields` 표시 |
 | `INVALID_CREDENTIALS` | 401 | 이메일이나 비밀번호가 맞지 않음 | ① "이메일 또는 비밀번호를 확인해 주세요" |
-| `UNAUTHENTICATED` | 401 | 로그인 필요, 토큰 만료 | refresh 시도 후 ① |
+| `UNAUTHENTICATED` | 401 | 로그인 필요, 토큰 없음·만료·위조, 없거나 탈퇴·잠긴 회원 | ① (Refresh는 보류) |
 | `EMAIL_NOT_VERIFIED` | 403 | 메일 인증 전 | ③ |
 | `LOGIN_LOCKED` | 403 | 5번 연속 실패로 잠김 | ① 재설정 안내 |
 | `FORBIDDEN_ACTION` | 403 | 권한이 없거나 지금 상태에서 할 수 없음. `details.reason`에 이유 코드 | 이유 안내 |
@@ -181,7 +184,7 @@ API 필드가 컬럼과 이름이 다르거나 계산값인 것만 적는다. �
 | users.failed_login_count | `details.remainingAttempts` | 오류 응답에서 4번째 실패일 때 1 |
 | users.locked_at, withdrawn_at | 응답에 없음 | 잠김은 `LOGIN_LOCKED`, 탈퇴는 UserRef.state |
 | email_tokens.token_hash | `token`(요청) | 메일 링크의 원문 토큰을 받아 해시로 비교 |
-| refresh_tokens.* | 쿠키 `refresh_token` | 본문에 없음 |
+| refresh_tokens.* | 없음 | Refresh는 보류(2026-12-29) |
 | teams.leader_id | `leader`(UserRef), `myRole` | `myRole`: 내가 팀장이면 `LEADER`, 아니면 `MEMBER` |
 | teams.invite_code | `inviteCode` | 화면이 `/join/{inviteCode}` 주소를 만든다 |
 | team_members.left_at, left_reason | UserRef.state | |
@@ -224,9 +227,9 @@ API 필드가 컬럼과 이름이 다르거나 계산값인 것만 적는다. �
 | AUTH-2 | POST | `/api/auth/verify-email` | A1 | ③ | 없음 |
 | AUTH-3 | POST | `/api/auth/verify-email/resend` | A1 | ③ | 로그인 |
 | AUTH-4 | POST | `/api/auth/login` | A2 | ① | 없음 |
-| AUTH-5 | POST | `/api/auth/refresh` | A2 | 공통 | 없음(쿠키) |
-| AUTH-6 | POST | `/api/auth/logout` | A2 | 공통 메뉴 | 없음(쿠키) |
-| AUTH-7 | GET | `/api/auth/csrf` | 공통 | 공통 | 없음 |
+| AUTH-5 | POST | `/api/auth/refresh` | A2 | 공통 | 보류 |
+| AUTH-6 | POST | `/api/auth/logout` | A2 | 공통 메뉴 | 보류(화면이 토큰을 지운다) |
+| AUTH-7 | GET | `/api/auth/csrf` | 공통 | 공통 | 쓰지 않음 |
 | AUTH-8 | GET | `/api/me` | 공통 | 공통 | 로그인 |
 | AUTH-9 | POST | `/api/auth/password-reset` | A3 | ④ | 없음 |
 | AUTH-10 | POST | `/api/auth/password-reset/confirm` | A3 | ④ | 없음 |
@@ -257,6 +260,7 @@ API 필드가 컬럼과 이름이 다르거나 계산값인 것만 적는다. �
 | PROJ-9 | POST | `/api/projects/{projectId}/participants` | C2 | W3 | 인증 완료 |
 | PROJ-10 | GET | `/api/projects/{projectId}/participants/{userId}/removal-preview` | C2 | W3, W8 | 인증 완료 |
 | PROJ-11 | DELETE | `/api/projects/{projectId}/participants/{userId}` | C2 | W3 | 인증 완료 |
+| PROJ-12 | GET | `/api/projects/{projectId}/participants` | E1 | W5 | 인증 완료 |
 | CLOSE-1 | POST | `/api/projects/{projectId}/close-requests` | G1 | W7, W8 | 인증 완료 |
 | CLOSE-2 | POST | `/api/close-requests/{closeRequestId}/approve` | G1 | ⑦, ⑩ | 인증 완료 |
 | CLOSE-3 | POST | `/api/close-requests/{closeRequestId}/reject` | G1 | ⑩, W6 | 인증 완료 |
@@ -286,7 +290,7 @@ H1(개인정보 안내·문의)은 정적 화면 ⑥과 메일 링크로 처리�
 ### AUTH-1 가입
 
 - **사용:** ② 가입 [가입하기] (A1)
-- **인증:** 없음. 성공하면 로그인 쿠키를 함께 발급한다. ③에서 인증 메일을 다시 받으려면 로그인 상태가 필요하기 때문이다(architecture 7.1)
+- **인증:** 없음. 성공하면 Access 토큰을 함께 준다. ③에서 인증 메일을 다시 받으려면 로그인 상태가 필요하기 때문이다(architecture 7.1)
 - **Request Body**
 
 | 필드 | 자료형 | 필수 | 컬럼 | 검증 |
@@ -295,11 +299,12 @@ H1(개인정보 안내·문의)은 정적 화면 ⑥과 메일 링크로 처리�
 | password | string | Y | users.password_hash | 2.7 |
 | name | string | Y | users.name | 1~20자 |
 
-- **처리:** 계정을 만들고 VERIFY 토큰(24시간)으로 인증 메일을 보낸다.
-- **성공 `201`**
+- **처리:** 계정을 만들고 VERIFY 토큰(24시간)으로 인증 메일을 보낸다(메일 발송은 보류, 2026-12-29). 권한은 항상 `USER`이고 팀 권한은 주지 않는다. 요청 본문의 다른 필드(`role` 등)는 무시한다.
+- **성공 `201`:** AUTH-4와 같은 형식
 
 ```json
-{ "id": 4, "email": "doyun@example.com", "name": "도윤", "emailVerified": false, "role": "USER" }
+{ "accessToken": "eyJ...", "tokenType": "Bearer", "expiresIn": 1800,
+  "user": { "id": 4, "email": "doyun@example.com", "name": "도윤", "emailVerified": false, "role": "USER" } }
 ```
 
 - **실패**
@@ -363,12 +368,14 @@ H1(개인정보 안내·문의)은 정적 화면 ⑥과 메일 링크로 처리�
 - **처리**
   - 잠긴 계정이면 막는다.
   - 틀리면 `failed_login_count`를 1 늘리고, 5가 되면 `locked_at`을 채운다.
-  - 맞으면 실패 기록을 초기화하고 `access_token`·`refresh_token` 쿠키를 발급한다.
+  - 맞으면 실패 기록을 초기화하고 Access 토큰(30분)을 발급한다.
+  - 5번째 실패는 잠근 뒤 `LOGIN_LOCKED`로 응답한다.
   - 메일 인증 전 계정도 로그인은 된다.
-- **성공 `200`:** AUTH-8과 같은 본문
+- **성공 `200`:** `accessToken`, `tokenType`(`Bearer`), `expiresIn`(초), `user`(AUTH-8과 같은 본문)
 
 ```json
-{ "id": 1, "email": "jimin@example.com", "name": "지민", "emailVerified": true, "role": "USER" }
+{ "accessToken": "eyJ...", "tokenType": "Bearer", "expiresIn": 1800,
+  "user": { "id": 1, "email": "jimin@example.com", "name": "지민", "emailVerified": true, "role": "USER" } }
 ```
 
 - **실패**
@@ -386,6 +393,8 @@ H1(개인정보 안내·문의)은 정적 화면 ⑥과 메일 링크로 처리�
 
 ### AUTH-5 토큰 재발급
 
+> 보류(2026-12-29). Refresh 토큰과 30일 로그인 유지를 정하는 단계에서 다시 쓴다. 아래는 이전 쿠키 방식의 내용이다.
+
 - **사용:** 공통. 401을 받았을 때 fetch 래퍼가 부른다
 - **인증:** `refresh_token` 쿠키
 - **Request Body:** 없음
@@ -395,6 +404,8 @@ H1(개인정보 안내·문의)은 정적 화면 ⑥과 메일 링크로 처리�
 
 ### AUTH-6 로그아웃
 
+> 보류(2026-12-29). 지금은 화면이 보관한 토큰을 지우는 것으로 로그아웃한다. 아래는 이전 쿠키 방식의 내용이다.
+
 - **사용:** 공통 메뉴 [로그아웃] → W8 (A2)
 - **인증:** 쿠키. 쿠키가 없어도 성공으로 응답한다
 - **처리:** 해당 `refresh_tokens` 행을 지우고 두 쿠키를 만료시킨다.
@@ -402,6 +413,8 @@ H1(개인정보 안내·문의)은 정적 화면 ⑥과 메일 링크로 처리�
 - **실패:** 없음
 
 ### AUTH-7 CSRF 토큰 받기
+
+> 쓰지 않는다(2026-12-29). Bearer 헤더 인증에는 CSRF 토큰이 필요 없다.
 
 - **사용:** 앱을 처음 열 때, `XSRF-TOKEN` 쿠키가 없을 때
 - **인증:** 없음
@@ -1087,6 +1100,20 @@ H1(개인정보 안내·문의)은 정적 화면 ⑥과 메일 링크로 처리�
   - `404 NOT_FOUND`
   - `409 STALE`
 
+### PROJ-12 참여자 목록 (2026-12-29 추가)
+
+- **사용:** W5 검토자 후보. PROJ-2 전체를 부르지 않고 참여자만 받는다
+- **Path Variable:** `projectId`
+- **인증:** 인증 완료
+- **권한:** 팀원. PENDING·REJECTED 프로젝트는 만든 사람과 팀장만(PROJ-2와 같다)
+- **성공 `200`:** UserRef[]. 현재 참여자만, 추가된 순서대로. PROJ-2의 `participants`와 같다. 화면이 담당자를 빼고 W5에 보여 준다
+
+```json
+[ { "id": 1, "name": "지민", "state": "ACTIVE" }, { "id": 2, "name": "민수", "state": "ACTIVE" } ]
+```
+
+- **실패:** `404 NOT_FOUND`
+
 ## 8. 종료 요청
 
 ### CLOSE-1 종료 요청 또는 바로 종료
@@ -1505,7 +1532,7 @@ H1(개인정보 안내·문의)은 정적 화면 ⑥과 메일 링크로 처리�
 | D2 | TASK-2, 3, 4 |
 | D3 | TASK-5 |
 | D4 | TASK-12, PROJ-2 `tasks`(필터는 화면에서) |
-| E1 | TASK-6~9 |
+| E1 | TASK-6~9, PROJ-12(W5 검토자 후보) |
 | E2 | TASK-9~11 |
 | F1 | PROJ-2 `statusSummary`, `actionNeeded` |
 | F2 | HOME-1 |

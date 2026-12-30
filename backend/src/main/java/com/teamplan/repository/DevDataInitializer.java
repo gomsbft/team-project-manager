@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import com.teamplan.entity.CloseType;
@@ -26,7 +27,8 @@ import lombok.RequiredArgsConstructor;
  * 개발용 가상 데이터. 서버가 켜질 때 임시 저장소에 넣고, 서버를 다시 켜면 처음 상태로 돌아간다.
  * 마감일은 서버를 켠 날(한국 날짜)을 기준으로 정해서 언제 실행해도 임박·지연 표시가 같다.
  *
- * 개발용 사용자: 1 지민 (application.yaml의 dev.user-id)
+ * 로그인: 사용자 1~6은 메일 인증을 마친 계정이고 비밀번호는 모두 DEV_PASSWORD다. 7은 탈퇴한 계정이라 로그인할 수 없다.
+ * 아래 결과는 1 지민(jimin@example.com)으로 로그인했을 때다.
  * 프로젝트 100 ACTIVE·참여      → 등록 201, 목록 200
  * 프로젝트 101 ACTIVE·미참여    → 등록 403 NO_PERMISSION, 목록 200
  * 프로젝트 102 CLOSING·참여     → 등록 403 PROJECT_NOT_ACTIVE, 목록 200 (PROJECT_CLOSING)
@@ -39,6 +41,8 @@ import lombok.RequiredArgsConstructor;
 public class DevDataInitializer implements CommandLineRunner {
 
     private static final ZoneId KOREA_ZONE = ZoneId.of("Asia/Seoul");
+    /** 가상 계정 전용 비밀번호. 실제 비밀 값이 아니며 서버 메모리에만 해시로 둔다 */
+    private static final String DEV_PASSWORD = "teamplan1234";
 
     private final UserRepository userRepository;
     private final TeamRepository teamRepository;
@@ -46,6 +50,7 @@ public class DevDataInitializer implements CommandLineRunner {
     private final ProjectRepository projectRepository;
     private final ProjectParticipantRepository projectParticipantRepository;
     private final TaskRepository taskRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
@@ -54,13 +59,14 @@ public class DevDataInitializer implements CommandLineRunner {
         LocalDate today = LocalDate.now(KOREA_ZONE);
 
         // 사용자
-        userRepository.save(new User(1L, "jimin@example.com", "지민", null));
-        userRepository.save(new User(2L, "minsu@example.com", "민수", null));
-        userRepository.save(new User(3L, "seoyeon@example.com", "서연", null));
-        userRepository.save(new User(4L, "doyun@example.com", "도윤", null));
-        userRepository.save(new User(5L, "harin@example.com", "하린", null));
-        userRepository.save(new User(6L, "jiho@example.com", "지호", null));
-        userRepository.save(new User(7L, null, null, weekAgo));   // 탈퇴한 사용자
+        String devPasswordHash = passwordEncoder.encode(DEV_PASSWORD);
+        userRepository.save(new User(1L, "jimin@example.com", devPasswordHash, "지민", weekAgo, null, weekAgo));
+        userRepository.save(new User(2L, "minsu@example.com", devPasswordHash, "민수", weekAgo, null, weekAgo));
+        userRepository.save(new User(3L, "seoyeon@example.com", devPasswordHash, "서연", weekAgo, null, weekAgo));
+        userRepository.save(new User(4L, "doyun@example.com", devPasswordHash, "도윤", weekAgo, null, weekAgo));
+        userRepository.save(new User(5L, "harin@example.com", devPasswordHash, "하린", weekAgo, null, weekAgo));
+        userRepository.save(new User(6L, "jiho@example.com", devPasswordHash, "지호", weekAgo, null, weekAgo));
+        userRepository.save(new User(7L, null, null, null, weekAgo, weekAgo, weekAgo));   // 탈퇴한 사용자
 
         // 팀 10: 팀장 서연, 팀원 지민·민수·서연·도윤, 나간 팀원 하린, 탈퇴한 사용자 7
         teamRepository.save(new Team(10L, "2학기 캡스톤 디자인", 3L));
